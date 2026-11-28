@@ -2,7 +2,7 @@
 // say which website they came from. The tool reads ?src= (and ?from=, the page
 // the visitor was on) so every lead email shows where the customer started.
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://aduplans.com";
-const SITE_KEY = "aduplans"; // the ?src= value the Plan Fit Visualizer recognises
+export const SITE_KEY = "aduplans"; // the ?src= value the Plan Fit Visualizer recognises
 const TOOL_URL = process.env.NEXT_PUBLIC_TOOL_URL || "http://localhost:5173";
 
 export const planPageUrl = (id) => `${SITE_URL}/plans/${encodeURIComponent(id)}`;
