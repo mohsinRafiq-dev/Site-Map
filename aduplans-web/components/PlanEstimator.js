@@ -76,7 +76,9 @@ export default function PlanEstimator({ sqft, state, jurisdiction, floorPlan = "
     `&elevation=${encodeURIComponent(elevation || "")}`;
 
   return (
-    <section className="mt-12">
+    // id="estimator": the blue banner on the plan page scrolls here; the scroll
+    // margin keeps the top of the estimator clear of the sticky header.
+    <section id="estimator" className="mt-12 scroll-mt-24">
       {/* The estimator now follows the site theme (synced into the iframe). The
           wrapper background mirrors the estimator's own --bg in both modes. */}
       <div

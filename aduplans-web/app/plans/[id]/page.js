@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPlanById, getAllPlans } from "@/lib/baserow";
-import PlaceOnLotButton from "@/components/PlaceOnLotButton";
+import FunBanner from "@/components/FunBanner";
 import PlanEstimator from "@/components/PlanEstimator";
 import PlanGallery from "@/components/PlanGallery";
 import PlanCard from "@/components/PlanCard";
+import { planToolUrl } from "@/lib/site";
 
 // ISR: don't pre-build every plan at build time (there are 1000+), but cache
 // each plan page after its first visit and refresh every 5 minutes. So only the
@@ -56,40 +57,27 @@ export default async function PlanDetailPage({ params }) {
         <div>
           <PlanGallery images={gallery} name={plan.displayName} />
 
-          {/* CTA */}
-          <div className="mt-6 rounded-3xl border border-forest/20 bg-mist/50 p-6">
-            {plan.placeable ? (
-              <>
-                <h3 className="font-display text-xl text-ink">See it on your property</h3>
-                <p className="mt-1 text-sm text-ink-soft">
-                  Open this plan in the placement tool, enter your address, and watch it drop onto your
-                  lot to scale — free.
-                </p>
-                <div className="mt-4">
-                  <PlaceOnLotButton plan={plan} large />
-                </div>
-              </>
-            ) : (
-              <>
-                <h3 className="font-display text-xl text-ink">Lot placement coming soon</h3>
-                <p className="mt-1 text-sm text-ink-soft">
-                  This plan isn’t yet available for lot placement. Browse other plans that are ready to
-                  place on your property.
-                </p>
-                <Link href="/plans?placeable=1" className="mt-4 inline-flex rounded-full border border-forest px-5 py-2.5 text-sm font-semibold text-forest hover:bg-mist">
-                  Show placeable plans →
-                </Link>
-              </>
-            )}
-            {/* Opens the contact form with this plan attached, so the team's
-                email says exactly which plan the visitor is asking about. */}
-            <Link
-              href={`/contact?plan=${encodeURIComponent(plan.id)}#contact-form`}
-              className="mt-4 flex items-center justify-center gap-1.5 text-sm font-semibold text-forest hover:text-forest-600 sm:justify-start"
-            >
-              Have a question? Ask us about this plan →
-            </Link>
-          </div>
+          {/* CTA: the animated green Plan Fit Visualizer banner (same as on
+              frameupnow.com). key = plan id, so moving to another plan builds a
+              fresh banner with that plan's link. */}
+          {plan.placeable ? (
+            <div className="mt-6">
+              <FunBanner key={`fit-${plan.id}`} tool="fit" href={planToolUrl(plan)} />
+              <AskAboutPlan id={plan.id} />
+            </div>
+          ) : (
+            <div className="mt-6 rounded-3xl border border-forest/20 bg-mist/50 p-6">
+              <h3 className="font-display text-xl text-ink">Lot placement coming soon</h3>
+              <p className="mt-1 text-sm text-ink-soft">
+                This plan isn’t yet available for lot placement. Browse other plans that are ready to
+                place on your property.
+              </p>
+              <Link href="/plans?placeable=1" className="mt-4 inline-flex rounded-full border border-forest px-5 py-2.5 text-sm font-semibold text-forest hover:bg-mist">
+                Show placeable plans →
+              </Link>
+              <AskAboutPlan id={plan.id} />
+            </div>
+          )}
 
           {/* Multi-level disclaimer (per Rodger's universal wording) */}
           <p className="mt-4 flex gap-2 rounded-2xl bg-cream px-4 py-3 text-xs leading-relaxed text-muted">
@@ -162,6 +150,14 @@ export default async function PlanDetailPage({ params }) {
             )}
           </div>
 
+          {/* Blue "Estimate your complete build" banner: glides down to this
+              plan's cost estimator further down the page. */}
+          {plan.sqft ? (
+            <div className="mt-6">
+              <FunBanner key={`cost-${plan.id}`} tool="cost" href="#estimator" />
+            </div>
+          ) : null}
+
         </div>
       </div>
 
@@ -188,6 +184,19 @@ export default async function PlanDetailPage({ params }) {
         </section>
       )}
     </div>
+  );
+}
+
+// Opens the contact form with this plan attached, so the team's email says
+// exactly which plan the visitor is asking about.
+function AskAboutPlan({ id }) {
+  return (
+    <Link
+      href={`/contact?plan=${encodeURIComponent(id)}#contact-form`}
+      className="mt-4 flex items-center justify-center gap-1.5 text-sm font-semibold text-forest hover:text-forest-600 sm:justify-start"
+    >
+      Have a question? Ask us about this plan →
+    </Link>
   );
 }
 

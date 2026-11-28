@@ -1,20 +1,11 @@
 "use client";
 
-import { planPageUrl, toolUrl } from "@/lib/site";
+import { planToolUrl } from "@/lib/site";
 
 export default function PlaceOnLotButton({ plan, large = false }) {
-  // Pass the plan's data in the URL so the tool doesn't need to re-fetch it
-  // from Baserow (no token/CORS/env dependency — it just works). "from" is
-  // this plan's page, which the lead email links back to.
-  const q = { plan: plan.id };
-  if (plan.lotImage) q.img = plan.lotImage;
-  if (plan.width) q.w = String(plan.width);
-  if (plan.depth) q.d = String(plan.depth);
-  if (plan.sqft) q.sqft = String(plan.sqft);
-  if (plan.displayName) q.name = plan.displayName;
-  if (plan.jurisdiction) q.series = plan.jurisdiction;
-  q.from = planPageUrl(plan.id);
-  const href = toolUrl(q);
+  // The plan's data rides in the URL (see planToolUrl), so the tool needs no
+  // Baserow token/CORS/env setup — it just works.
+  const href = planToolUrl(plan);
   return (
     <a
       href={href}
