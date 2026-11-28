@@ -13,3 +13,18 @@ export function toolUrl(params = {}) {
   q.set("src", SITE_KEY);
   return `${TOOL_URL}/?${q.toString()}`;
 }
+
+// Deep link that opens this plan in the Plan Fit Visualizer. The plan's data
+// rides in the URL so the tool doesn't need to re-fetch it from Baserow, and
+// "from" is this plan's page, which the lead email links back to.
+export function planToolUrl(plan) {
+  const q = { plan: plan.id };
+  if (plan.lotImage) q.img = plan.lotImage;
+  if (plan.width) q.w = String(plan.width);
+  if (plan.depth) q.d = String(plan.depth);
+  if (plan.sqft) q.sqft = String(plan.sqft);
+  if (plan.displayName) q.name = plan.displayName;
+  if (plan.jurisdiction) q.series = plan.jurisdiction;
+  q.from = planPageUrl(plan.id);
+  return toolUrl(q);
+}
